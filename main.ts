@@ -1,41 +1,62 @@
-// One Word Monday — entry: "Buffering".
-// Why this word: the brain stalled mid-load while the week demands output —
-// a fresh tech metaphor for Monday, instantly recognizable, no explanation needed.
-// It beats generic fatigue labels (tired, sleepy) and clichés (coffee, ugh)
-// because it has texture: the spinning wheel everyone has stared at.
+// One Word Monday — make.fun entry
+// https://make.fun/bounty/u-aldy998-one-word-monday-5ee29a92
+//
+// The word: "Buffering".
+// Why this word: Monday, summarised in a single spinner-state. Everything is
+// loading and nothing is done yet — the word is both a tech term and a mood,
+// instantly legible to anyone who has ever stared at a loading wheel on a
+// Monday morning. Nine characters, one word, no setup needed.
+
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The chosen word: exactly one word, 9 chars, inside the competition's 1-16 gate.
 export const CHOSEN_WORD = "Buffering";
+export const MIN_WORD_LENGTH = 1;
 export const MAX_WORD_LENGTH = 16;
 
 export function validateWord(word: string): void {
   if (typeof word !== "string" || word.length === 0) {
-    throw new Error("entry word must not be empty");
-  }
-  if (word.trim() !== word || /\s/.test(word)) {
-    throw new Error("entry must be a single word with no whitespace");
+    throw new Error("word must be non-empty");
   }
   if (word.length > MAX_WORD_LENGTH) {
-    throw new Error(`entry word must be at most ${MAX_WORD_LENGTH} chars`);
+    throw new Error(`word must be at most ${MAX_WORD_LENGTH} chars`);
+  }
+  if (/\s/.test(word)) {
+    throw new Error("word must be a single word (no whitespace)");
   }
 }
 
-export function writeEntry(word: string, outputDir: string): void {
+export function wordByteLength(word: string): number {
+  return Buffer.byteLength(word, "utf8");
+}
+
+export function writeEntry(word: string, outputDir = "/output"): string {
   validateWord(word);
   mkdirSync(outputDir, { recursive: true });
-  writeFileSync(`${outputDir}/entry.txt`, word, "utf8");
-  // Read-back: the file must hold exactly the word, byte-for-byte.
-  const written = readFileSync(`${outputDir}/entry.txt`, "utf8");
-  if (written !== word) {
-    throw new Error("entry.txt does not match the chosen word");
+  const outPath = resolve(outputDir, "entry.txt");
+  // Plain write: no trailing newline by construction.
+  writeFileSync(outPath, word, "utf8");
+  const back = readFileSync(outPath, "utf8");
+  if (back !== word) {
+    throw new Error("read-back mismatch: entry file differs from the word");
   }
+  if (wordByteLength(back) !== wordByteLength(word)) {
+    throw new Error("read-back mismatch: entry file byte length differs");
+  }
+  return outPath;
 }
 
-if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const outDir = process.argv[2] ?? "/output";
-  writeEntry(CHOSEN_WORD, outDir);
-  console.log(CHOSEN_WORD);
+function main(): void {
+  const outputDir = process.argv[2] ?? "/output";
+  const outPath = writeEntry(CHOSEN_WORD, outputDir);
+  console.log(`Wrote ${CHOSEN_WORD.length}-char word to ${outPath}`);
+}
+
+const invokedDirectly =
+  process.argv[1] !== undefined &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (invokedDirectly) {
+  main();
 }
