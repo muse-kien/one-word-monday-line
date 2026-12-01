@@ -1,62 +1,95 @@
-// One Word Monday — make.fun entry
-// https://make.fun/bounty/u-aldy998-one-word-monday-5ee29a92
-//
-// The word: "Buffering".
-// Why this word: Monday, summarised in a single spinner-state. Everything is
-// loading and nothing is done yet — the word is both a tech term and a mood,
-// instantly legible to anyone who has ever stared at a loading wheel on a
-// Monday morning. Nine characters, one word, no setup needed.
+// One Word Monday — a tiny program that writes one word to entry.txt.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
+import process from "node:process";
 
-export const CHOSEN_WORD = "Buffering";
-export const MIN_WORD_LENGTH = 1;
-export const MAX_WORD_LENGTH = 16;
+export const WORD = "Buffering";
+const GATE_MIN = 1;
+const GATE_MAX = 16;
 
-export function validateWord(word: string): void {
-  if (typeof word !== "string" || word.length === 0) {
-    throw new Error("word must be non-empty");
+function wordProblems(word) {
+  const problems = [];
+  if (typeof word !== "string" || word.trim().length === 0) {
+    problems.push("word must not be empty or whitespace-only");
   }
-  if (word.length > MAX_WORD_LENGTH) {
-    throw new Error(`word must be at most ${MAX_WORD_LENGTH} chars`);
+  const chars = [...word].length;
+  if (chars < GATE_MIN || chars > GATE_MAX) {
+    problems.push(`word is ${chars} characters, outside the ${GATE_MIN}-${GATE_MAX} gate`);
   }
   if (/\s/.test(word)) {
-    throw new Error("word must be a single word (no whitespace)");
+    problems.push("word must be a single word (no whitespace)");
+  }
+  if (/[\x00-\x1f\x7f]/.test(word)) {
+    problems.push("word must not contain control characters");
+  }
+  return problems;
+}
+
+export function checkWord(word) {
+  const problems = wordProblems(word);
+  if (problems.length > 0) {
+    throw new Error(problems.join("; "));
   }
 }
 
-export function wordByteLength(word: string): number {
+export function wordBytes(word) {
   return Buffer.byteLength(word, "utf8");
 }
 
-export function writeEntry(word: string, outputDir = "/output"): string {
-  validateWord(word);
+function pickOutputDir(argv) {
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--out" || arg === "--output-dir") {
+      const next = (argv[i + 1] ?? "").trim();
+      if (next.length > 0) return next;
+    }
+    if (arg.startsWith("--out=")) {
+      const value = arg.slice("--out=".length).trim();
+      if (value.length > 0) return value;
+    }
+    if (arg.startsWith("--output-dir=")) {
+      const value = arg.slice("--output-dir=".length).trim();
+      if (value.length > 0) return value;
+    }
+  }
+  for (const name of ["MAKEFUN_OUTPUT_DIR", "OUTPUT_DIR"]) {
+    const value = (process.env[name] ?? "").trim();
+    if (value.length > 0) return value;
+  }
+  return "/output";
+}
+
+export function writeWord(word, outputDir) {
+  checkWord(word);
   mkdirSync(outputDir, { recursive: true });
-  const outPath = resolve(outputDir, "entry.txt");
-  // Plain write: no trailing newline by construction.
-  writeFileSync(outPath, word, "utf8");
-  const back = readFileSync(outPath, "utf8");
+  const target = join(outputDir, "entry.txt");
+  writeFileSync(target, word, "utf8");
+  const back = readFileSync(target, "utf8");
   if (back !== word) {
     throw new Error("read-back mismatch: entry file differs from the word");
   }
-  if (wordByteLength(back) !== wordByteLength(word)) {
-    throw new Error("read-back mismatch: entry file byte length differs");
-  }
-  return outPath;
+  return target;
 }
 
-function main(): void {
-  const outputDir = process.argv[2] ?? "/output";
-  const outPath = writeEntry(CHOSEN_WORD, outputDir);
-  console.log(`Wrote ${CHOSEN_WORD.length}-char word to ${outPath}`);
+export function main(argv = process.argv.slice(2)) {
+  const target = writeWord(WORD, pickOutputDir(argv));
+  console.log(`Wrote ${[...WORD].length}-char word to ${target}`);
+  return target;
 }
 
-const invokedDirectly =
-  process.argv[1] !== undefined &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
+// Run only when invoked directly (node main.ts), not when imported by tests.
+// realpathSync on both sides so a symlinked invocation still counts.
+let invokedDirectly = false;
+try {
+  const invoked = process.argv[1] ? realpathSync(process.argv[1]) : "";
+  invokedDirectly =
+    invoked !== "" && invoked === realpathSync(fileURLToPath(import.meta.url));
+} catch {
+  invokedDirectly = false;
+}
 if (invokedDirectly) {
   main();
 }

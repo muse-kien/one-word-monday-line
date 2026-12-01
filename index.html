@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffering — One Word Monday</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0e1420;
+    color: #e8eef7;
+    font-family: Georgia, "Times New Roman", serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    max-width: 880px;
+    width: 100%;
+    background: #16202f;
+    border: 1px solid #2b3a52;
+    border-radius: 18px;
+    padding: 56px 48px 40px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .eyebrow {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #7fb3ff;
+  }
+  h1 {
+    font-size: clamp(64px, 12vw, 128px);
+    line-height: 1.05;
+    font-weight: 700;
+    margin: 22px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  h1 .dot { color: #ffb703; }
+  .sub {
+    font-size: 19px;
+    line-height: 1.55;
+    color: #b9c6d8;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .bar {
+    height: 10px;
+    background: #0b1220;
+    border: 1px solid #2b3a52;
+    border-radius: 99px;
+    margin: 36px auto 14px;
+    max-width: 520px;
+    overflow: hidden;
+  }
+  .bar > div {
+    height: 100%;
+    width: 9%;
+    background: linear-gradient(90deg, #7fb3ff, #ffb703);
+    border-radius: 99px;
+  }
+  .bar-label {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    color: #8fa1b8;
+    letter-spacing: 0.08em;
+  }
+  .spinner {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 30px 0 6px;
+  }
+  .spinner span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #7fb3ff;
+    animation: pulse 1.2s infinite ease-in-out;
+  }
+  .spinner span:nth-child(2) { animation-delay: 0.2s; background: #ffb703; }
+  .spinner span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.7); opacity: 0.5; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+  .chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 28px;
+  }
+  .chip {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    border: 1px solid #2b3a52;
+    border-radius: 99px;
+    padding: 7px 14px;
+    color: #b9c6d8;
+    background: #0b1220;
+  }
+  .foot {
+    margin-top: 34px;
+    font-size: 14px;
+    color: #8fa1b8;
+  }
+  .foot a { color: #7fb3ff; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #0b1220;
+    border: 1px solid #2b3a52;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 13px;
+    color: #e8eef7;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">One Word Monday</p>
+    <h1>Buffering<span class="dot">.</span></h1>
+    <p class="sub">Monday, in a single word. Everything is loading and nothing is done yet.</p>
+    <div class="spinner" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="bar"><div></div></div>
+    <p class="bar-label">LOADING&nbsp;&nbsp;9%</p>
+    <div class="chips">
+      <span class="chip">9 / 16 chars</span>
+      <span class="chip">one word</span>
+      <span class="chip">no trailing newline</span>
+      <span class="chip">entry.txt</span>
+    </div>
+    <p class="foot">Run it: <code>node main.ts</code> writes the word to <code>/output/entry.txt</code>.
+    Entered on <a href="https://make.fun/bounty/u-aldy998-one-word-monday-5ee29a92">make.fun</a>.</p>
+  </main>
+</body>
+</html>
